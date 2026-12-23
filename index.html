@@ -1,1 +1,302 @@
+[23/12/2026 2:30 am] D Black: <!DOCTYPE html>
 
+<html lang=“en”>
+
+<head>
+
+<meta charset=“UTF-8”>
+
+<meta name=“viewport” content=“width=device-width, initial-scale=1.0”>
+
+<title>Community Waste Data Tracker</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f2;color:#24352c}
+
+header{background:#176b48;color:white;padding:30px 20px;text-align:center}
+
+header h1{margin:0 0 10px}
+
+main{max-width:900px;margin:25px auto;padding:0 15px}
+
+.card{background:white;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 12px #0000000c}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+
+.stat{background:#e8f4ed;padding:18px;border-radius:9px}
+
+.stat strong{display:block;font-size:25px;color:#176b48;margin-top:8px}
+
+label{display:block;font-weight:bold;margin:12px 0 6px}
+
+input,select{width:100%;padding:12px;border:1px solid #ccd5ce;border-radius:7px;font-size:16px}
+
+button{background:#176b48;color:white;border:0;padding:12px 17px;border-radius:7px;font-size:15px;margin:12px 6px 0 0;cursor:pointer}
+
+button.secondary{background:#52645a}
+
+button.danger{background:#b53b3b}
+
+table{width:100%;border-collapse:collapse;margin-top:15px}
+
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e3e9e4}
+
+th{background:#e8f4ed}
+
+.table-wrap{overflow-x:auto}
+
+footer{text-align:center;padding:25px;color:#65736a;font-size:13px}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>Community Waste Data Tracker</h1>
+
+<p>Recording waste data to support cleaner communities.</p>
+
+</header>
+
+<main>
+
+<section class=“card”>
+
+<h2>Project Overview</h2>
+
+<p>This educational project demonstrates how digital tools can help communities record, organize and understand waste data.</p>
+
+</section>
+
+<section class=“card”>
+
+<h2>Waste Statistics</h2>
+
+<div class=“grid”>
+
+<div class=“stat”>Total records<strong id=“records”>0</strong></div>
+
+<div class=“stat”>Total waste (kg)<strong id=“weight”>0</strong></div>
+
+<div class=“stat”>Waste categories<strong id=“categories”>0</strong></div>
+
+</div>
+
+</section>
+
+<section class=“card”>
+
+<h2>Add a Waste Record</h2>
+
+<form id=“wasteForm”>
+
+<label for=“date”>Date</label>
+
+<input type=“date” id=“date” required>
+
+<label for=“category”>Waste category</label>
+
+<select id=“category” required>
+
+<option value=“”>Choose category</option>
+
+<option>Plastic</option>
+
+<option>Paper</option>
+
+<option>Organic</option>
+
+<option>Metal</option>
+
+<option>Glass</option>
+
+<option>Other</option>
+
+</select>
+
+<label for=“quantity”>Quantity (kg)</label>
+
+<input type=“number” id=“quantity” min=“0.01” step=“0.01” required>
+
+<label for=“location”>Collection location</label>
+
+<input type=“text” id=“location” placeholder=“e.g. Community market” required>
+
+<button type=“submit”>Add Record</button>
+
+</form>
+
+</section>
+
+<section class=“card”>
+
+<h2>Waste Records</h2>
+
+<label for=“filter”>Filter by category</label>
+
+<select id=“filter”>
+
+<option value=“”>All categories</option>
+
+<option>Plastic</option><option>Paper</option>
+
+<option>Organic</option><option>Metal</option>
+
+<option>Glass</option><option>Other</option>
+
+</select>
+
+<div class=“table-wrap”>
+
+<table>
+
+<thead><tr><th>Date</th><th>Category</th><th>Quantity (kg)</th><th>Location</th><th>Action</th></tr></thead>
+
+<tbody id=“recordList”></tbody>
+
+</table>
+
+</div>
+
+<button class=“secondary” id=“export”>Export CSV</button>
+
+<button class=“danger” id=“clear”>Clear All Records</button>
+
+</section>
+
+</main>
+
+<footer>
+
+Independent learning project by Bismark Frimpong. Educational prototype; records are stored locally in your browser.
+
+</footer>
+
+<script>
+
+let records = JSON.parse(localStorage.getItem(“communityWasteTrackerRecords”) || “[]”);
+
+const $ = id => document.getElementById(id);
+
+function save(){
+
+localStorage.setItem(“communityWasteTrackerRecords”,JSON.stringify(records));
+
+render();
+
+}
+
+function render(){
+
+const filtered = records.filter(r => !$(“filter”).value || r.category === $(“filter”).value);
+
+$(“recordList”).innerHTML = “”;
+
+filtered.forEach(r => {
+
+const tr = document.createElement(“tr”);
+
+[r.date,r.category,r.quantity,r.location].
+[23/12/2026 2:30 am] D Black: forEach(value => {
+
+const td=document.createElement(“td”);
+
+td.textContent=value;
+
+tr.appendChild(td);
+
+});
+
+const action=document.createElement(“td”);
+
+const btn=document.createElement(“button”);
+
+btn.textContent=“Delete”;
+
+btn.className=“danger”;
+
+btn.onclick=()=>{records=records.filter(x=>x.id!==r.id);save();};
+
+action.appendChild(btn);
+
+tr.appendChild(action);
+
+$(“recordList”).appendChild(tr);
+
+});
+
+$(“records”).textContent=records.length;
+
+$(“weight”).textContent=records.reduce((sum,r)=>sum+Number(r.quantity),0).toFixed(2);
+
+$(“categories”).textContent=new Set(records.map(r=>r.category)).size;
+
+}
+
+$(“date”).value=new Date().toISOString().slice(0,10);
+
+$(“wasteForm”).addEventListener(“submit”,e=>{
+
+e.preventDefault();
+
+records.push({
+
+id:Date.now(),
+
+date:$(“date”).value,
+
+category:$(“category”).value,
+
+quantity:Number($(“quantity”).value),
+
+location:$(“location”).value.trim()
+
+});
+
+save();
+
+e.target.reset();
+
+$(“date”).value=new Date().toISOString().slice(0,10);
+
+});
+
+$(“filter”).addEventListener(“change”,render);
+
+$(“clear”).addEventListener(“click”,()=>{
+
+if(confirm(“Delete all records?”)){records=[];save();}
+
+});
+
+$(“export”).addEventListener(“click”,()=>{
+
+const rows=[[“Date”,”Category”,”Quantity (kg)”,”Location”],...records.map(r=>[r.date,r.category,r.quantity,r.location])];
+
+const csv=rows.map(row=>row.map(v=>’”’+String(v).replace(/“/g,’””’)+’”’).join(“,”)).join(“\n”);
+
+const blob=new Blob([csv],{type:”text/csv”});
+
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement(“a”);
+
+a.href=url;a.download=“community-waste-records.csv”;a.click();
+
+URL.revokeObjectURL(url);
+
+});
+
+render();
+
+</script>
+
+</body>
+
+</html>
